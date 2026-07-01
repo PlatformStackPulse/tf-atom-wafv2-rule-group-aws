@@ -1,30 +1,23 @@
-# Terraform Module Template
+# tf-atom-wafv2-rule-group-aws
 
-<!-- Badges: Update REPO_OWNER/REPO_NAME after creating from template -->
-[![CI](https://github.com/PlatformStackPulse/terraform-atom-molecule-module-template/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
-[![Release](https://github.com/PlatformStackPulse/terraform-atom-molecule-module-template/actions/workflows/auto-release.yml/badge.svg)](../../actions/workflows/auto-release.yml)
-[![CodeQL](https://github.com/PlatformStackPulse/terraform-atom-molecule-module-template/actions/workflows/codeql.yml/badge.svg)](../../actions/workflows/codeql.yml)
-[![Changelog](https://github.com/PlatformStackPulse/terraform-atom-molecule-module-template/actions/workflows/changelog.yml/badge.svg)](../../actions/workflows/changelog.yml)
-![Latest Release](https://img.shields.io/github/v/release/PlatformStackPulse/terraform-atom-molecule-module-template?label=latest%20release&sort=semver)
+<!-- Badges -->
+[![CI](https://github.com/PlatformStackPulse/tf-atom-wafv2-rule-group-aws/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![Release](https://github.com/PlatformStackPulse/tf-atom-wafv2-rule-group-aws/actions/workflows/auto-release.yml/badge.svg)](../../actions/workflows/auto-release.yml)
+[![CodeQL](https://github.com/PlatformStackPulse/tf-atom-wafv2-rule-group-aws/actions/workflows/codeql.yml/badge.svg)](../../actions/workflows/codeql.yml)
+![Latest Release](https://img.shields.io/github/v/release/PlatformStackPulse/tf-atom-wafv2-rule-group-aws?label=latest%20release&sort=semver)
 ![Terraform](https://img.shields.io/badge/terraform-%3E%3D1.6.0-blue?logo=terraform)
-![License](https://img.shields.io/github/license/PlatformStackPulse/terraform-atom-molecule-module-template)
+![License](https://img.shields.io/github/license/PlatformStackPulse/tf-atom-wafv2-rule-group-aws)
 
-A production-ready template for creating Terraform modules following the **one module per repository** best practice, with built-in CI/CD, security scanning, testing, documentation generation, and publishing to public registries.
+Terraform atom that provisions a single **AWS WAFv2 Rule Group** (`aws_wafv2_rule_group`) — a reusable set of custom WAF rules that can be referenced from a Web ACL for either `REGIONAL` (ALB, API Gateway, App Runner) or `CLOUDFRONT` scope. Naming and tagging are driven by the [tf-label](https://github.com/PlatformStackPulse/tf-label) context convention.
 
 ## Features
 
-- **One Module Per Repo** — Module lives at the root; no nested `modules/` directory
-- **Registry Publishing** — Auto-publish to Terraform Registry, Artifactory, or GitLab on release
-- **Native Terraform Testing** — `terraform test` with mock providers (no external tools)
-- **Security Scanning** — Trivy IaC scanning for HIGH/CRITICAL vulnerabilities
-- **Linting** — TFLint with AWS ruleset (preset "all")
-- **Auto Documentation** — terraform-docs generates README sections on every commit
-- **GitHub Actions CI/CD** — Workflows for the full module lifecycle
-- **Auto Release** — CI passes on main → auto-tag → GitHub Release created
-- **Pre-Commit Hooks** — Format, validate, lint, docs, and security on every commit
-- **Conventional Commits** — Enforced commit message format
-- **Semantic Versioning** — Automated version management and releases
-- **DevContainer** — VS Code remote development ready
+- **WAFv2 rule group** — creates one `aws_wafv2_rule_group` with a configurable WCU `capacity` (1–5000) and `scope` (`REGIONAL` or `CLOUDFRONT`).
+- **Declarative rules** — pass a list of rule objects; each rule supports an `allow` / `block` / `count` action and one statement type: IP-set reference (`ip_set_arn`), geo match (`country_codes`), size constraint (`size_constraint`), or rate-based (`rate_limit`).
+- **Per-rule visibility config** — CloudWatch metrics and sampled requests are enabled per rule, with a group-level `visibility_config` toggled via `cloudwatch_metrics_enabled` / `sampled_requests_enabled`.
+- **tf-label naming** — resource name and tags come from `module.this.id` / `module.this.tags`, so IDs follow the `namespace-environment-stage-name` convention.
+- **Toggleable** — set `enabled = false` (or via `context`) to create no resources at all; outputs degrade gracefully to empty values.
+- **Native Terraform testing** — `terraform test` unit suite with a mock AWS provider (no AWS credentials required).
 
 ## CI Pipeline
 
@@ -44,48 +37,44 @@ PR merged → CI runs → All pass → Auto-tag (semver) → GitHub Release
 | Docs | terraform-docs freshness check | Must pass |
 | Commit Lint | Conventional commit format (PR only) | Must pass |
 
-## Quick Start
-
-### Create a New Module
-
-```bash
-# Create repo from template (name MUST follow: terraform-<PROVIDER>-<NAME>)
-gh repo create PlatformStackPulse/terraform-aws-my-module --template PlatformStackPulse/Terraform-module-base-template --public
-
-# Clone
-git clone git@github.com:PlatformStackPulse/terraform-aws-my-module.git
-cd terraform-aws-my-module
-
-# Install tools and hooks
-make dev-setup
-make hooks
-
-# Run all checks
-make all
-```
-
-### Customise the Template
-
-1. Replace the example S3 resources in `main.tf` with your actual resources
-2. Update `variables.tf`, `outputs.tf`, and `versions.tf`
-3. Write tests in `tests/unit/main_test.tftest.hcl`
-4. Update `examples/complete/` with real usage
-5. Update `.github/CODEOWNERS`
-6. Update this `README.md`
-
-See [TEMPLATE_GUIDE.md](TEMPLATE_GUIDE.md) for detailed instructions.
-
 ## Usage
 
-### From GitHub
-
 ```hcl
-module "this" {
-  source = "github.com/PlatformStackPulse/terraform-aws-my-module?ref=v1.0.0"
+module "waf_rule_group" {
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-wafv2-rule-group-aws.git?ref=v1.0.0"
 
-  name        = "my-resource"
-  environment = "dev"
-  namespace   = "myorg"
+  # tf-label naming context
+  namespace   = "eg"
+  environment = "prod"
+  stage       = "app"
+  name        = "edge"
+
+  # required WAFv2 inputs
+  scope    = "REGIONAL" # or "CLOUDFRONT"
+  capacity = 100        # WCU budget, 1–5000
+
+  description = "Custom edge protection rules"
+
+  rules = [
+    {
+      name       = "block-bad-ips"
+      priority   = 1
+      action     = "block"
+      ip_set_arn = "arn:aws:wafv2:us-east-1:123456789012:regional/ipset/bad-ips/abcd1234"
+    },
+    {
+      name          = "geo-block"
+      priority      = 2
+      action        = "block"
+      country_codes = ["KP", "IR"]
+    },
+    {
+      name       = "rate-limit"
+      priority   = 3
+      action     = "count"
+      rate_limit = 2000
+    }
+  ]
 
   tags = {
     Project = "example"
@@ -94,22 +83,10 @@ module "this" {
 }
 ```
 
-### From Terraform Registry
+Reference the resulting rule group from a Web ACL via its ARN:
 
 ```hcl
-module "this" {
-  source  = "PlatformStackPulse/my-module/aws"
-  version = "~> 1.0"
-
-  name        = "my-resource"
-  environment = "dev"
-  namespace   = "myorg"
-
-  tags = {
-    Project = "example"
-    Owner   = "platform-engineering"
-  }
-}
+# module.waf_rule_group.arn
 ```
 
 ## Module Structure
@@ -325,6 +302,28 @@ Installed via `make hooks`. Runs on every commit:
 | <a name="output_enabled"></a> [enabled](#output\_enabled) | Whether the module is enabled. |
 | <a name="output_id"></a> [id](#output\_id) | The ID of the rule group. |
 <!-- END_TF_DOCS -->
+
+## Tests
+
+Native `terraform test` suites live under `tests/`:
+
+- `tests/unit/` — mock-provider unit tests (no AWS credentials). Assert on plan-known values: the tf-label `id` used as the rule group name, planned resource count (`enabled` on/off), and input pass-throughs (`scope`, `capacity`).
+- `tests/integration/` — real-AWS integration tests (require credentials).
+
+```bash
+# Unit tests (mock provider — safe, offline)
+terraform init -backend=false
+terraform test -test-directory=tests/unit
+# or:
+make test-unit
+
+# Integration tests (real AWS credentials required)
+terraform test -test-directory=tests/integration
+# or:
+make test-integration
+```
+
+> Note: computed values such as the rule group `arn`/`id` are unknown under a mock provider, so unit tests assert only on plan-known values.
 
 ## Learning Materials
 
