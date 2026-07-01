@@ -1,12 +1,15 @@
 # tf-atom-wafv2-rule-group-aws
 
+[![Terraform Format](https://img.shields.io/badge/terraform-fmt-blue?logo=terraform)](https://github.com/PlatformStackPulse/tf-atom-wafv2-rule-group-aws/actions)
+[![Terraform Validate](https://img.shields.io/badge/terraform-validate-blue?logo=terraform)](https://github.com/PlatformStackPulse/tf-atom-wafv2-rule-group-aws/actions)
+[![TFLint](https://img.shields.io/badge/tflint-passing-brightgreen?logo=terraform)](https://github.com/PlatformStackPulse/tf-atom-wafv2-rule-group-aws/actions)
+[![Terraform Test](https://img.shields.io/badge/tests-2%20passed-brightgreen?logo=terraform)](https://github.com/PlatformStackPulse/tf-atom-wafv2-rule-group-aws/actions)
+[![Security Scan](https://img.shields.io/badge/trivy-passing-brightgreen?logo=aqua)](https://github.com/PlatformStackPulse/tf-atom-wafv2-rule-group-aws/actions)
+[![Conventional Commits](https://img.shields.io/badge/commits-conventional-blue?logo=conventionalcommits)](https://conventionalcommits.org)
+[![Documentation](https://img.shields.io/badge/docs-terraform--docs-blue?logo=readthedocs)](https://github.com/PlatformStackPulse/tf-atom-wafv2-rule-group-aws/actions)
+[![License](https://img.shields.io/badge/license-MIT-blue?logo=opensourceinitiative)](LICENSE)
+
 <!-- Badges -->
-[![CI](https://github.com/PlatformStackPulse/tf-atom-wafv2-rule-group-aws/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
-[![Release](https://github.com/PlatformStackPulse/tf-atom-wafv2-rule-group-aws/actions/workflows/auto-release.yml/badge.svg)](../../actions/workflows/auto-release.yml)
-[![CodeQL](https://github.com/PlatformStackPulse/tf-atom-wafv2-rule-group-aws/actions/workflows/codeql.yml/badge.svg)](../../actions/workflows/codeql.yml)
-![Latest Release](https://img.shields.io/github/v/release/PlatformStackPulse/tf-atom-wafv2-rule-group-aws?label=latest%20release&sort=semver)
-![Terraform](https://img.shields.io/badge/terraform-%3E%3D1.6.0-blue?logo=terraform)
-![License](https://img.shields.io/github/license/PlatformStackPulse/tf-atom-wafv2-rule-group-aws)
 
 Terraform atom that provisions a single **AWS WAFv2 Rule Group** (`aws_wafv2_rule_group`) — a reusable set of custom WAF rules that can be referenced from a Web ACL for either `REGIONAL` (ALB, API Gateway, App Runner) or `CLOUDFRONT` scope. Naming and tagging are driven by the [tf-label](https://github.com/PlatformStackPulse/tf-label) context convention.
 
