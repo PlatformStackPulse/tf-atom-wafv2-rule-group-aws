@@ -44,7 +44,7 @@ PR merged → CI runs → All pass → Auto-tag (semver) → GitHub Release
 
 ```hcl
 module "waf_rule_group" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-wafv2-rule-group-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-wafv2-rule-group-aws.git?ref=v1.1.2"
 
   # tf-label naming context
   namespace   = "eg"
